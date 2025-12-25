@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Аварийное открытие авто — SOS</title>
+  <meta name="theme-color" content="#0b1220" />
+  <style>
+    /* ====== Base ====== */
+    :root{
+      --bg0:#070b12;
+      --bg1:#0b1220;
+      --card:rgba(255,255,255,.06);
+      --card2:rgba(255,255,255,.09);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.65);
+      --line:rgba(255,255,255,.12);
+      --accent:#2b7cff;
+      --accent2:#00e0a4;
+      --warn:#ffcc00;
+      --danger:#ff3b3b;
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --radius: 18px;
+      --radius2: 26px;
+      --ease: cubic-bezier(.2,.9,.2,1);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 12% 10%, rgba(43,124,255,.22), transparent 60%),
+        radial-gradient(900px 650px at 86% 22%, rgba(0,224,164,.18), transparent 55%),
+        radial-gradient(900px 650px at 70% 90%, rgba(255,59,59,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+    a{color:inherit}
+    .wrap{max-width:1080px; margin:0 auto; padding:20px 16px 64px}
+    .glass{
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: var(--radius2);
+    }
+
+    /* ====== Animated background ====== */
+    .fx-grid{
+      position:fixed; inset:-2px;
+      pointer-events:none;
+      opacity:.18;
+      background:
+        linear-gradient(transparent 0 0),
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.10), transparent 55%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 1px, transparent 1px 48px),
+        repeating-linear-gradient(180deg, rgba(255,255,255,.05) 0 1px, transparent 1px 48px);
+      mix-blend-mode: screen;
+      filter: blur(.2px);
+      transform: translateZ(0);
+      animation: drift 16s var(--ease) infinite alternate;
+    }
+    @keyframes drift{
+      from{transform:translate3d(0,0,0) scale(1)}
+      to{transform:translate3d(10px,-18px,0) scale(1.02)}
+    }
+
+    /* ====== Header / Hero ====== */
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 14px;
+      position:sticky;
+      top:10px;
+      z-index:10;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border-radius: 14px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .badge{
+      width:34px; height:34px;
+      border-radius:12px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.45), rgba(255,255,255,.05) 55%),
+        linear-gradient(135deg, rgba(43,124,255,.9), rgba(0,224,164,.75));
+      box-shadow: 0 10px 30px rgba(43,124,255,.20);
+      position:relative;
+      overflow:hidden;
+    }
+    .badge:after{
+      content:"";
+      position:absolute; inset:-40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+      transform: rotate(25deg);
+      animation: shine 2.8s var(--ease) infinite;
+    }
+    @keyframes shine{
+      0%{transform:translateX(-60%) rotate(25deg)}
+      60%{transform:translateX(60%) rotate(25deg)}
+      100%{transform:translateX(60%) rotate(25deg)}
+    }
+    .brand .t1{font-weight:700; letter-spacing:.2px}
+    .brand .t2{font-size:12px; color:var(--muted)}
+
+    .top-actions{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 12px;
+      border-radius: 14px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+      cursor:pointer;
+      user-select:none;
+      transition: transform .18s var(--ease), background .18s var(--ease), border-color .18s var(--ease);
+    }
+    .chip:active{transform: translateY(1px) scale(.99)}
+    .chip:hover{background:rgba(255,255,255,.08); border-color: rgba(255,255,255,.16)}
+    .ico{width:18px; height:18px; display:inline-block}
+
+    .hero{
+      margin-top:18px;
+      padding:22px 18px;
+      overflow:hidden;
+      position:relative;
+    }
+    .hero:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(900px 350px at 10% 15%, rgba(43,124,255,.20), transparent 70%),
+        radial-gradient(800px 320px at 85% 20%, rgba(0,224,164,.18), transparent 70%),
+        radial-gradient(900px 420px at 50% 100%, rgba(255,204,0,.10), transparent 70%);
+      pointer-events:none;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap:16px;
+      position:relative;
+      z-index:1;
+    }
+    @media (max-width: 900px){
+      .hero-grid{grid-template-columns:1fr}
+      header{position:static}
+    }
+
+    .kicker{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color:rgba(255,255,255,.85);
+      width:fit-content;
+    }
+    .dot{
+      width:9px; height:9px; border-radius:99px;
+      background: var(--accent2);
+      box-shadow: 0 0 0 0 rgba(0,224,164,.45);
+      animation: pulse 1.6s var(--ease) infinite;
+    }
+    @keyframes pulse{
+      0%{box-shadow:0 0 0 0 rgba(0,224,164,.35)}
+      70%{box-shadow:0 0 0 12px rgba(0,224,164,0)}
+      100%{box-shadow:0 0 0 0 rgba(0,224,164,0)}
+    }
+
+    h1{
+      margin:14px 0 10px;
+      font-size: clamp(28px, 4.2vw, 46px);
+      line-height:1.08;
+      letter-spacing:-.3px;
+    }
+    .sub{
+      color: var(--muted);
+      font-size: 15px;
+      line-height:1.5;
+      max-width: 62ch;
+    }
+
+    .ctaRow{
+      display:flex; gap:12px; flex-wrap:wrap;
+      margin-top:16px;
+      align-items:center;
+    }
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:14px 16px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.14);
+      cursor:pointer;
+      user-select:none;
+      text-decoration:none;
+      transition: transform .2s var(--ease), filter .2s var(--ease), background .2s var(--ease), border-color .2s var(--ease);
+      position:relative;
+      overflow:hidden;
+    }
+    .btn:active{transform: translateY(1px) scale(.99)}
+    .btnPrimary{
+      background: linear-gradient(135deg, rgba(43,124,255,.95), rgba(0,224,164,.85));
+      border-color: rgba(255,255,255,.16);
+      box-shadow: 0 18px 50px rgba(43,124,255,.20);
+    }
+    .btnPrimary:before{
+      content:"";
+      position:absolute; inset:-60%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.26), transparent);
+      transform: rotate(25deg);
+      animation: sweep 2.4s var(--ease) infinite;
+      pointer-events:none;
+    }
+    @keyframes sweep{
+      0%{transform:translateX(-50%) rotate(25deg)}
+      55%{transform:translateX(50%) rotate(25deg)}
+      100%{transform:translateX(50%) rotate(25deg)}
+    }
+
+    .btnGhost{
+      background: rgba(255,255,255,.06);
+    }
+    .btnGhost:hover{background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.18)}
+    .btnDanger{
+      background: linear-gradient(135deg, rgba(255,59,59,.95), rgba(255,204,0,.70));
+      border-color: rgba(255,255,255,.14);
+      box-shadow: 0 18px 50px rgba(255,59,59,.16);
+    }
+
+    .heroCard{
+      padding:16px;
+      border-radius: var(--radius2);
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.12);
+      position:relative;
+      overflow:hidden;
+      transform: translateZ(0);
+    }
+    .heroCard:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(420px 260px at 15% 20%, rgba(255,255,255,.10), transparent 65%),
+        radial-gradient(420px 260px at 85% 10%, rgba(43,124,255,.18), transparent 70%),
+        radial-gradient(420px 260px at 60% 95%, rgba(0,224,164,.14), transparent 70%);
+      pointer-events:none;
+      filter: blur(.2px);
+    }
+
+    .phoneBlock{
+      position:relative; z-index:1;
+      display:flex; flex-direction:column; gap:12px;
+    }
+    .bigPhone{
+      font-family: var(--mono);
+      font-weight:700;
+      font-size: 22px;
+      letter-spacing:.8px;
+      padding:14px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .smallNote{
+      color: var(--muted);
+      font-size: 13px;
+      line-height:1.45;
+    }
+    .miniRow{display:flex; gap:10px; flex-wrap:wrap}
+    .miniBtn{
+      flex:1;
+      min-width: 140px;
+      padding:12px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      text-decoration:none;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      transition: transform .18s var(--ease), background .18s var(--ease), border-color .18s var(--ease);
+    }
+    .miniBtn:hover{background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.18)}
+    .miniBtn:active{transform: translateY(1px) scale(.99)}
+
+    /* ====== Sections ====== */
+    .section{margin-top:18px}
+    .grid3{
+      display:grid; gap:12px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @media (max-width: 860px){ .grid3{grid-template-columns:1fr} }
+
+    .card{
+      padding:14px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+      position:relative;
+      overflow:hidden;
+      transform: translateZ(0);
+      transition: transform .22s var(--ease), border-color .22s var(--ease), background .22s var(--ease);
+    }
+    .card:hover{
+      transform: translateY(-3px);
+      background: rgba(255,255,255,.07);
+      border-color: rgba(255,255,255,.16);
+    }
+    .card h3{margin:0 0 6px; font-size:15px}
+    .card p{margin:0; color:var(--muted); font-size:13px; line-height:1.45}
+
+    .steps{
+      display:grid; gap:12px;
+      grid-template-columns: 1.25fr .75fr;
+      align-items:stretch;
+    }
+    @media (max-width: 900px){ .steps{grid-template-columns:1fr} }
+    .stepList{display:flex; flex-direction:column; gap:10px}
+    .step{
+      display:flex; gap:10px;
+      padding:12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+      position:relative;
+      overflow:hidden;
+    }
+    .n{
+      width:34px; height:34px;
+      border-radius: 14px;
+      display:grid; place-items:center;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      font-weight:700;
+    }
+    .step b{display:block; margin-bottom:2px}
+    .step span{color:var(--muted); font-size:13px; line-height:1.35}
+
+    /* ====== Live "ticker" / counters ====== */
+    .stats{
+      display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;
+    }
+    @media (max-width: 860px){ .stats{grid-template-columns:1fr} }
+    .stat{
+      padding:14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+      position:relative;
+      overflow:hidden;
+    }
+    .stat .v{
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing:-.2px;
+    }
+    .stat .k{color:var(--muted); font-size: 13px; margin-top:4px}
+    .spark{
+      position:absolute; right:-20px; top:-20px;
+      width:120px; height:120px;
+      border-radius:999px;
+      background: radial-gradient(circle at 30% 30%, rgba(43,124,255,.35), transparent 60%);
+      filter: blur(1px);
+      opacity:.8;
+      animation: float 4s var(--ease) infinite alternate;
+    }
+    .spark.s2{background: radial-gradient(circle at 30% 30%, rgba(0,224,164,.32), transparent 60%); animation-duration: 5.4s}
+    .spark.s3{background: radial-gradient(circle at 30% 30%, rgba(255,204,0,.26), transparent 60%); animation-duration: 6.2s}
+    @keyframes float{from{transform:translate3d(0,0,0)} to{transform:translate3d(-14px,18px,0)}}
+
+    /* ====== FAQ accordion ====== */
+    .faq .q{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:12px;
+      border-radius:16px;
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+      cursor:pointer;
+      user-select:none;
+      transition: background .18s var(--ease), border-color .18s var(--ease), transform .18s var(--ease);
+    }
+    .faq .q:hover{background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16)}
+    .faq .q:active{transform: translateY(1px)}
+    .faq .a{
+      max-height:0;
+      overflow:hidden;
+      transition: max-height .34s var(--ease);
+      color: var(--muted);
+      padding: 0 12px;
+      font-size: 13px;
+      line-height:1.45;
+    }
+    .faqItem.open .a{max-height:180px; padding: 10px 12px 12px}
+    .chev{transition: transform .22s var(--ease)}
+    .faqItem.open .chev{transform: rotate(180deg)}
+
+    /* ====== Sticky bottom bar ====== */
+    .bottomBar{
+      position:fixed;
+      left:0; right:0; bottom:10px;
+      display:flex;
+      justify-content:center;
+      padding:0 12px;
+      z-index:20;
+      pointer-events:none;
+    }
+    .bottomInner{
+      pointer-events:auto;
+      width:min(1080px, 100%);
+      display:flex; gap:10px; flex-wrap:wrap;
+      align-items:center; justify-content:space-between;
+      padding:10px;
+      border-radius: 22px;
+      background: rgba(10,16,30,.68);
+      border:1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+    .bbLeft{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .bbTitle{font-weight:700}
+    .bbSub{color:var(--muted); font-size:12px}
+    .bbRight{display:flex; gap:10px; flex-wrap:wrap}
+
+    /* ====== Toast ====== */
+    .toast{
+      position:fixed;
+      left:50%; bottom:92px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+      padding:10px 12px;
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      opacity:0;
+      transition: opacity .22s var(--ease), transform .22s var(--ease);
+      z-index:30;
+      pointer-events:none;
+      font-size:13px;
+      color: rgba(255,255,255,.90);
+      max-width: min(520px, calc(100% - 32px));
+      text-align:center;
+    }
+    .toast.show{opacity:1; transform: translateX(-50%) translateY(0)}
+
+    /* ====== Reveal animations ====== */
+    .reveal{opacity:0; transform: translateY(14px); transition: opacity .6s var(--ease), transform .6s var(--ease)}
+    .reveal.in{opacity:1; transform: translateY(0)}
+    .tilt{will-change: transform}
+
+    /* ====== Small legal note ====== */
+    .legal{
+      margin-top: 10px;
+      color: rgba(255,255,255,.55);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="fx-grid"></div>
+
+  <div class="wrap">
+    <header class="glass">
+      <div class="brand" aria-label="Бренд">
+        <div class="badge" aria-hidden="true"></div>
+        <div>
+          <div class="t1">SOS Авто-сервис</div>
+          <div class="t2">Экстренная помощь при блокировке доступа</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="chip" id="shareTop" role="button" tabindex="0">
+          <svg class="ico" viewBox="0 0 24 24" fill="none">
+            <path d="M16 8a3 3 0 1 0-2.83-4H13a3 3 0 0 0 .17 1l-6.2 3.1A3 3 0 0 0 4 7a3 3 0 1 0 2.97 3.4l6.2 3.1A3 3 0 0 0 13 14a3 3 0 1 0 1-2.17l-6.2-3.1A3 3 0 0 0 8 8c0 .38-.07.74-.2 1.08l6.2 3.1A3 3 0 0 0 16 11a3 3 0 0 0-1 .17l-6.2-3.1A3 3 0 0 0 16 8Z" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Поделиться
+        </div>
+        <div class="chip" id="copyTop" role="button" tabindex="0">
+          <svg class="ico" viewBox="0 0 24 24" fill="none">
+            <path d="M9 9h10v10H9V9Z" stroke="rgba(255,255,255,.85)" stroke-width="1.6" />
+            <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" stroke="rgba(255,255,255,.75)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          Скопировать номер
+        </div>
+      </div>
+    </header>
+
+    <main class="hero glass reveal tilt" id="hero">
+      <div class="hero-grid">
+        <section>
+          <div class="kicker">
+            <span class="dot" aria-hidden="true"></span>
+            <span>Экстренная связь • быстрый отклик</span>
+          </div>
+
+          <h1>Застряли у авто? Нужен мастер — звонок в 1 касание.</h1>
+          <p class="sub">
+            Страница-визитка для пересылки. Люди открывают и сразу видят: как связаться, что делать,
+            и куда нажать. Всё аккуратно, без “фейков” и сомнительных обещаний.
+          </p>
+
+          <div class="ctaRow">
+            <a class="btn btnDanger" id="callMain" href="tel:0967457798" aria-label="Позвонить мастеру">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6.5 3.5l3 3c.5.5.6 1.2.2 1.8l-1.1 1.6c-.2.3-.2.8 0 1.1 1 1.8 2.5 3.3 4.3 4.3.3.2.8.2 1.1 0l1.6-1.1c.6-.4 1.3-.3 1.8.2l3 3c.6.6.6 1.5 0 2.1l-1.4 1.4c-.6.6-1.5.9-2.3.7-7-1.6-12.6-7.2-14.2-14.2-.2-.8.1-1.7.7-2.3L4.4 3.5c.6-.6 1.5-.6 2.1 0Z" stroke="rgba(255,255,255,.92)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Позвонить: 096 745 77 98
+            </a>
+
+            <button class="btn btnPrimary" id="sosPack" type="button" aria-label="SOS-пакет действий">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" stroke="rgba(255,255,255,.92)" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              SOS-пакет (локация + текст)
+            </button>
+
+            <button class="btn btnGhost" id="openSMS" type="button">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 6h16v12H4V6Z" stroke="rgba(255,255,255,.85)" stroke-width="1.6"/>
+                <path d="m4 7 8 6 8-6" stroke="rgba(255,255,255,.75)" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              Написать SMS
+            </button>
+          </div>
+
+          <div class="legal">
+            Важно: сервис обслуживает обращения законных владельцев. При необходимости мастер может попросить подтверждение права владения/пользования.
+          </div>
+        </section>
+
+        <aside class="heroCard">
+          <div class="phoneBlock">
+            <div class="bigPhone">
+              <span>Контакт мастера</span>
+              <span id="phoneMono">0967457798</span>
+            </div>
+
+            <div class="miniRow">
+              <a class="miniBtn" href="tel:0967457798" id="callSide">
+                <span aria-hidden="true">📞</span><span>Позвонить</span>
+              </a>
+              <button class="miniBtn" id="copySide" type="button">
+                <span aria-hidden="true">📋</span><span>Копировать</span>
+              </button>
+              <button class="miniBtn" id="shareSide" type="button">
+                <span aria-hidden="true">🔗</span><span>Поделиться</span>
+              </button>
+              <button class="miniBtn" id="mapsBtn" type="button">
+                <span aria-hidden="true">📍</span><span>Моя локация</span>
+              </button>
+            </div>
+
+            <div class="smallNote" id="locText">
+              Локация: <span id="coords">не определена</span>
+            </div>
+
+            <div class="stats">
+              <div class="stat">
+                <div class="spark"></div>
+                <div class="v"><span data-count="1">0</span> касание</div>
+                <div class="k">чтобы связаться</div>
+              </div>
+              <div class="stat">
+                <div class="spark s2"></div>
+                <div class="v"><span data-count="24">0</span>/7</div>
+                <div class="k">режим приёма обращений</div>
+              </div>
+              <div class="stat">
+                <div class="spark s3"></div>
+                <div class="v"><span data-count="3">0</span> шага</div>
+                <div class="k">до помощи</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <section class="section reveal" id="features">
+      <div class="grid3">
+        <div class="card">
+          <h3>Аккуратно и корректно</h3>
+          <p>Без сомнительных “гарантий”. Текст и подача — профессиональные, чтобы не пугать людей.</p>
+        </div>
+        <div class="card">
+          <h3>Звонок / SMS / Поделиться</h3>
+          <p>Один экран: человек сразу понимает, куда нажать и что отправить.</p>
+        </div>
+        <div class="card">
+          <h3>SOS-пакет</h3>
+          <p>Подготовит сообщение с локацией (если доступна) и номером — удобно переслать близким или мастеру.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section steps reveal" id="how">
+      <div class="glass" style="padding:16px; border-radius: var(--radius2);">
+        <h2 style="margin:0 0 10px; font-size:18px;">Что делать сейчас</h2>
+        <div class="stepList">
+          <div class="step">
+            <div class="n">1</div>
+            <div>
+              <b>Нажмите “Позвонить”</b>
+              <span>Самый быстрый вариант — сразу уточнить ситуацию и адрес.</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="n">2</div>
+            <div>
+              <b>Если не можете говорить — SMS</b>
+              <span>Кнопка сформирует сообщение, можно добавить детали: марка/модель, место, ориентиры.</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="n">3</div>
+            <div>
+              <b>SOS-пакет</b>
+              <span>Соберёт текст + координаты (если разрешены) и положит в буфер обмена.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass" style="padding:16px; border-radius: var(--radius2);">
+        <h2 style="margin:0 0 10px; font-size:18px;">FAQ</h2>
+        <div class="faq" id="faq">
+          <div class="faqItem">
+            <div class="q" role="button" tabindex="0">
+              <span>Нужно ли включать геолокацию?</span>
+              <svg class="ico chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" stroke="rgba(255,255,255,.85)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="a">Не обязательно. Но координаты ускоряют приезд. Если разрешение недоступно — просто отправьте адрес/ориентиры.</div>
+          </div>
+
+          <div class="faqItem">
+            <div class="q" role="button" tabindex="0">
+              <span>Можно ли поделиться этой страницей?</span>
+              <svg class="ico chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" stroke="rgba(255,255,255,.85)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="a">Да. Тут есть кнопка “Поделиться” — отправляйте в Viber/Telegram/WhatsApp, чтобы у людей была “SOS-визитка”.</div>
+          </div>
+
+          <div class="faqItem">
+            <div class="q" role="button" tabindex="0">
+              <span>Какой номер телефона тут основной?</span>
+              <svg class="ico chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" stroke="rgba(255,255,255,.85)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="a"><b>096 745 77 98</b> — кликабельный: можно звонить, копировать, отправлять SMS.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="footerCard">
+      <div class="glass" style="padding:16px; border-radius: var(--radius2);">
+        <div style="display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:800; font-size:16px;">Сохраните как “SOS — Славик”</div>
+            <div style="color:var(--muted); font-size:13px; margin-top:4px;">
+              Номер: <span style="font-family:var(--mono); font-weight:700;">096 745 77 98</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="btn btnPrimary" href="tel:0967457798">Позвонить</a>
+            <button class="btn btnGhost" id="copyBottom" type="button">Копировать</button>
+            <button class="btn btnGhost" id="shareBottom" type="button">Поделиться</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Sticky bottom bar -->
+  <div class="bottomBar" aria-hidden="false">
+    <div class="bottomInner">
+      <div class="bbLeft">
+        <div class="badge" style="width:28px;height:28px;border-radius:10px"></div>
+        <div>
+          <div class="bbTitle">SOS • Быстрый контакт</div>
+          <div class="bbSub">Нажмите, чтобы позвонить мастеру</div>
+        </div>
+      </div>
+      <div class="bbRight">
+        <a class="btn btnDanger" style="padding:12px 14px; border-radius: 16px;" href="tel:0967457798">Позвонить</a>
+        <button class="btn btnGhost" style="padding:12px 14px; border-radius: 16px;" id="copyBar" type="button">Копировать</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Готово</div>
+
+  <script>
+    // ===== Config =====
+    const PHONE_RAW = "0967457798";
+    const PHONE_PRETTY = "096 745 77 98";
+    const $ = (id)=>document.getElementById(id);
+
+    // ===== Toast =====
+    let toastTimer = null;
+    function toast(msg){
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>t.classList.remove("show"), 1800);
+    }
+
+    // ===== Copy helpers =====
+    async function copyText(text){
+      try{
+        if (navigator.clipboard && window.isSecureContext){
+          await navigator.clipboard.writeText(text);
+        } else {
+          // fallback
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position="fixed";
+          ta.style.left="-9999px";
+          document.body.appendChild(ta);
+          ta.focus(); ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        toast("Скопировано");
+      } catch(e){
+        toast("Не удалось скопировать");
+      }
+    }
+
+    function makeSOSMessage(coordsStr){
+      const lines = [];
+      lines.push("SOS. Нужна помощь у автомобиля.");
+      lines.push("Контакт мастера: " + PHONE_PRETTY);
+      if(coordsStr) lines.push("Моя локация: " + coordsStr);
+      lines.push("Коротко: (опишите ситуацию / марка / модель / ориентиры)");
+      return lines.join("\n");
+    }
+
+    // ===== Share =====
+    async function sharePage(){
+      const text = "SOS-визитка. Контакт мастера: " + PHONE_PRETTY;
+      try{
+        if(navigator.share){
+          await navigator.share({ title: "SOS Авто-сервис", text, url: location.href });
+        } else {
+          await copyText(location.href);
+          toast("Ссылка скопирована");
+        }
+      } catch(e){
+        // user canceled
+      }
+    }
+
+    // ===== Geolocation =====
+    let lat=null, lon=null;
+    async function getLocation(){
+      if(!navigator.geolocation){
+        toast("Геолокация недоступна");
+        return null;
+      }
+      return new Promise((resolve)=>{
+        navigator.geolocation.getCurrentPosition(
+          (p)=>{
+            lat = p.coords.latitude;
+            lon = p.coords.longitude;
+            const s = lat.toFixed(6) + ", " + lon.toFixed(6);
+            $("coords").textContent = s;
+            toast("Локация получена");
+            resolve(s);
+          },
+          (e)=>{
+            toast("Локация: " + (e.message || "ошибка"));
+            resolve(null);
+          },
+          { enableHighAccuracy:true, timeout: 8000, maximumAge: 0 }
+        );
+      });
+    }
+
+    function openMapsWithCoords(coordsStr){
+      if(!coordsStr || lat===null || lon===null){
+        toast("Сначала получите локацию");
+        return;
+      }
+      // universal URL (works in many map apps / browsers)
+      const url = "https://www.google.com/maps?q=" + encodeURIComponent(lat + "," + lon);
+      window.open(url, "_blank");
+    }
+
+    // ===== SMS =====
+    function openSMS(message){
+      // Android/iOS accept sms:number?body=...
+      const url = "sms:" + PHONE_RAW + "?body=" + encodeURIComponent(message || ("SOS. Нужна помощь. " + PHONE_PRETTY));
+      location.href = url;
+    }
+
+    // ===== Counters =====
+    function animateCounters(){
+      const els = document.querySelectorAll("[data-count]");
+      els.forEach(el=>{
+        const target = parseInt(el.getAttribute("data-count"),10) || 0;
+        const start = 0;
+        const dur = 900 + Math.random()*500;
+        const t0 = performance.now();
+        function tick(t){
+          const k = Math.min(1, (t - t0)/dur);
+          const v = Math.round(start + (target-start) * (1 - Math.pow(1-k, 3)));
+          el.textContent = v;
+          if(k<1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    // ===== Reveal on scroll =====
+    function setupReveal(){
+      const items = document.querySelectorAll(".reveal");
+      const io = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{
+          if(e.isIntersecting) e.target.classList.add("in");
+        });
+      },{threshold:0.14});
+      items.forEach(i=>io.observe(i));
+    }
+
+    // ===== Subtle tilt for hero =====
+    function setupTilt(){
+      const card = $("hero");
+      if(!card) return;
+      let raf = null;
+      function onMove(ev){
+        const r = card.getBoundingClientRect();
+        const x = (ev.clientX - r.left) / r.width - 0.5;
+        const y = (ev.clientY - r.top) / r.height - 0.5;
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(()=>{
+          const rx = (-y * 4).toFixed(2);
+          const ry = ( x * 6).toFixed(2);
+          card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+        });
+      }
+      function reset(){
+        card.style.transform = "rotateX(0deg) rotateY(0deg)";
+      }
+      // only for pointer devices
+      window.matchMedia("(hover:hover)").matches && card.addEventListener("mousemove", onMove);
+      card.addEventListener("mouseleave", reset);
+    }
+
+    // ===== FAQ =====
+    function setupFAQ(){
+      document.querySelectorAll("#faq .faqItem .q").forEach(q=>{
+        q.addEventListener("click", ()=> q.parentElement.classList.toggle("open"));
+        q.addEventListener("keydown", (e)=>{
+          if(e.key==="Enter" || e.key===" "){
+            e.preventDefault();
+            q.parentElement.classList.toggle("open");
+          }
+        });
+      });
+    }
+
+    // ===== Bind UI =====
+    function bind(){
+      // copy
+      const copyAll = async ()=>{
+        await copyText(PHONE_RAW);
+      };
+      $("copyTop").onclick = copyAll;
+      $("copySide").onclick = copyAll;
+      $("copyBottom").onclick = copyAll;
+      $("copyBar").onclick = copyAll;
+
+      // share
+      const shareAll = ()=>sharePage();
+      $("shareTop").onclick = shareAll;
+      $("shareSide").onclick = shareAll;
+      $("shareBottom").onclick = shareAll;
+
+      // location + maps
+      $("mapsBtn").onclick = async ()=>{
+        const c = await getLocation();
+        if(c) openMapsWithCoords(c);
+      };
+
+      // SOS pack: get location (if allowed) -> copy message
+      $("sosPack").onclick = async ()=>{
+        const c = await getLocation();
+        const msg = makeSOSMessage(c);
+        await copyText(msg);
+        // optional vibration
+        if(navigator.vibrate) navigator.vibrate([30,40,30]);
+      };
+
+      // SMS button: prefill body for contacting master (or to send to someone else later)
+      $("openSMS").onclick = async ()=>{
+        const c = await getLocation();
+        const msg = makeSOSMessage(c);
+        // SMS to master with details — user can edit before sending
+        openSMS(msg);
+      };
+    }
+
+    // ===== Init =====
+    (function init(){
+      // set phone
+      $("phoneMono").textContent = PHONE_RAW;
+
+      setupReveal();
+      setupTilt();
+      setupFAQ();
+      bind();
+      animateCounters();
+
+      // keyboard access for chips
+      ["shareTop","copyTop"].forEach(id=>{
+        const el = $(id);
+        el.addEventListener("keydown",(e)=>{
+          if(e.key==="Enter" || e.key===" "){ e.preventDefault(); el.click(); }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
